@@ -1,8 +1,6 @@
 {
-  "version": 2,
-  "builds": [{ "src": "main.py", "use": "@vercel/python" }],
-  "routes": [
-    { "src": "/api/bomb", "dest": "/main.py" },
-    { "src": "/(.*)", "dest": "/main.py" }
+  "rewrites": [
+    { "source": "/api/bomb", "destination": "/main.py" },
+    { "source": "/(.*)", "destination": "/main.py" }
   ]
 }
