@@ -274,7 +274,7 @@ async function hitServer(phone) {
 
 async function bombLoop(phone) {
   while (!cancelFlag) {
-    hitServer(phone);                        // fire-and-forget — timer block nahi hota
+    hitServer(phone);
     await new Promise(r => setTimeout(r, 600));
   }
 }
@@ -296,7 +296,7 @@ $('bombBtn').onclick = async () => {
   running = true;
   cancelFlag = false;
   startTime = Date.now();
-  timer = setInterval(tickTimer, 50);        // 50ms — smooth seconds
+  timer = setInterval(tickTimer, 50);
   $('bombBtn').textContent = 'Stop Bombing';
   $('bombBtn').classList.add('stop');
   setBadge('LIVE', true);
