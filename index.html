@@ -17,30 +17,20 @@
     background-image:
       radial-gradient(600px 320px at 50% 12%, rgba(126,247,200,.10), transparent 70%),
       radial-gradient(500px 300px at 50% 100%, rgba(229,57,53,.08), transparent 70%);
-    transition: background .3s;
   }
   body.bombing {
     background-image:
-      radial-gradient(700px 400px at 50% 20%, rgba(229,57,53,.28), transparent 70%),
-      radial-gradient(600px 500px at 50% 100%, rgba(229,57,53,.35), transparent 70%);
-    animation: pulseBg 0.9s ease-in-out infinite;
+      radial-gradient(700px 400px at 50% 20%, rgba(229,57,53,.22), transparent 70%),
+      radial-gradient(600px 500px at 50% 100%, rgba(229,57,53,.28), transparent 70%);
   }
-  @keyframes pulseBg { 0%,100% { filter: brightness(1); } 50% { filter: brightness(1.35); } }
   body.bombing .card {
-    border-color: rgba(229,57,53,.6);
-    box-shadow: 0 0 0 1px rgba(229,57,53,.35) inset, 0 20px 60px rgba(229,57,53,.25);
-    animation: cardPulse 0.8s ease-in-out infinite;
-  }
-  @keyframes cardPulse {
-    0%,100% { box-shadow: 0 0 0 1px rgba(229,57,53,.35) inset, 0 20px 60px rgba(229,57,53,.2); }
-    50% { box-shadow: 0 0 0 1px rgba(229,57,53,.7) inset, 0 20px 80px rgba(229,57,53,.5); }
+    border-color: rgba(229,57,53,.55);
+    box-shadow: 0 0 0 1px rgba(229,57,53,.3) inset, 0 20px 60px rgba(229,57,53,.22);
   }
   body.bombing .hero h1 {
     color: #ff5c5c;
-    text-shadow: 0 0 30px rgba(229,57,53,.8), 0 0 80px rgba(229,57,53,.5);
-    animation: titleFlicker 0.18s infinite;
+    text-shadow: 0 0 24px rgba(229,57,53,.6), 0 0 60px rgba(229,57,53,.35);
   }
-  @keyframes titleFlicker { 0%,100% { opacity: 1; } 50% { opacity: .82; } }
   body.bombing .hero p { color: #ff7a7a; }
 
   .boom-overlay {
@@ -50,30 +40,29 @@
   }
   body.bombing .boom-overlay { opacity: 1; }
   .boom-overlay .skull {
-    font-size: 40vmin;
-    filter: drop-shadow(0 0 40px rgba(229,57,53,.9));
-    animation: skullPulse 0.7s ease-in-out infinite, skullSpin 6s linear infinite;
+    font-size: 32vmin;
+    opacity: .22;
+    will-change: transform;
+    animation: skullPulse 1.4s ease-in-out infinite;
   }
   @keyframes skullPulse {
-    0%,100% { transform: scale(1) rotate(0deg); opacity: .18; }
-    50% { transform: scale(1.15) rotate(4deg); opacity: .32; }
-  }
-  @keyframes skullSpin {
-    0% { filter: drop-shadow(0 0 40px rgba(229,57,53,.9)) hue-rotate(0deg); }
-    100% { filter: drop-shadow(0 0 40px rgba(229,57,53,.9)) hue-rotate(360deg); }
+    0%,100% { transform: scale(1); opacity: .16; }
+    50% { transform: scale(1.1); opacity: .28; }
   }
   .boom-overlay .ring {
     position: absolute; border-radius: 50%;
-    border: 2px solid rgba(229,57,53,.5);
-    animation: ringExpand 1.6s linear infinite;
+    border: 2px solid rgba(229,57,53,.45);
+    animation: ringExpand 2.2s linear infinite;
+    will-change: transform, opacity;
   }
-  .boom-overlay .ring:nth-child(1) { width: 30vmin; height: 30vmin; animation-delay: 0s; }
-  .boom-overlay .ring:nth-child(2) { width: 55vmin; height: 55vmin; animation-delay: .5s; }
-  .boom-overlay .ring:nth-child(3) { width: 80vmin; height: 80vmin; animation-delay: 1s; }
+  .boom-overlay .ring:nth-child(1) { width: 26vmin; height: 26vmin; animation-delay: 0s; }
+  .boom-overlay .ring:nth-child(2) { width: 46vmin; height: 46vmin; animation-delay: .7s; }
+  .boom-overlay .ring:nth-child(3) { width: 66vmin; height: 66vmin; animation-delay: 1.4s; }
   @keyframes ringExpand {
-    0% { transform: scale(.5); opacity: .8; }
-    100% { transform: scale(1.6); opacity: 0; }
+    0% { transform: scale(.55); opacity: .7; }
+    100% { transform: scale(1.5); opacity: 0; }
   }
+  body.bombing .elapsed .v { color: #ff5c5c; }
 
   .app { width: 100%; max-width: 440px; position: relative; z-index: 10; }
   .hero { text-align: center; margin-bottom: 12px; }
@@ -124,7 +113,6 @@
   }
   .elapsed .l { font-size: 12px; color: var(--dim); letter-spacing: 1px; text-transform: uppercase; font-weight: 600; }
   .elapsed .v { font-size: 22px; font-weight: 800; color: var(--mint); font-variant-numeric: tabular-nums; }
-  body.bombing .elapsed .v { color: #ff5c5c; }
   .footer { text-align: center; margin-top: 16px; font-size: 13px; color: #b9d6cb; font-weight: 600; }
   .footer b { color: #2fd694; }
 
@@ -198,7 +186,7 @@
     <button class="big-btn" id="bombBtn">Maa Chodna start kro</button>
     <div class="elapsed">
       <div class="l">Elapsed</div>
-      <div class="v" id="sTime">0.0s</div>
+      <div class="v" id="sTime">0.00s</div>
     </div>
   </div>
   <div class="footer">Dev: <b>@VolgaStocks</b></div>
@@ -259,7 +247,7 @@ let running = false, cancelFlag = false, startTime = 0, timer = null;
 
 function tickTimer() {
   if (!startTime) return;
-  $('sTime').textContent = ((Date.now() - startTime) / 1000).toFixed(1) + 's';
+  $('sTime').textContent = ((Date.now() - startTime) / 1000).toFixed(2) + 's';
 }
 function setBadge(txt, live) {
   $('statusBadge').textContent = txt;
@@ -286,8 +274,8 @@ async function hitServer(phone) {
 
 async function bombLoop(phone) {
   while (!cancelFlag) {
-    await hitServer(phone);
-    if (!cancelFlag) await new Promise(r => setTimeout(r, 500));
+    hitServer(phone);                        // fire-and-forget — timer block nahi hota
+    await new Promise(r => setTimeout(r, 600));
   }
 }
 
@@ -308,7 +296,7 @@ $('bombBtn').onclick = async () => {
   running = true;
   cancelFlag = false;
   startTime = Date.now();
-  timer = setInterval(tickTimer, 100);
+  timer = setInterval(tickTimer, 50);        // 50ms — smooth seconds
   $('bombBtn').textContent = 'Stop Bombing';
   $('bombBtn').classList.add('stop');
   setBadge('LIVE', true);
