@@ -1,9 +1,9 @@
 # language: Python, file: main.py, runtime: Python 3.11
-# Volga Bomber — 42 endpoints (4 call + 6 WA + 32 SMS), Vercel ready
+# Volga Bomber — 42 endpoints (4 call + 6 WA + 32 SMS), Vercel FastAPI
 import asyncio
 import httpx
 from fastapi import FastAPI, Request
-from fastapi.responses import FileResponse, JSONResponse
+from fastapi.responses import HTMLResponse, JSONResponse
 
 app = FastAPI()
 
@@ -105,9 +105,10 @@ async def bomb(req: Request):
     return {"ok": sum(1 for r in results if r), "total": len(ordered)}
 
 
-@app.get("/")
+@app.get("/", response_class=HTMLResponse)
 async def index():
-    return FileResponse("index.html", media_type="text/html")
+    with open("index.html", "r", encoding="utf-8") as f:
+        return f.read()
 
 
 if __name__ == "__main__":
