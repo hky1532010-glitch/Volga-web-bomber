@@ -1,6 +1,6 @@
 {
   "rewrites": [
-    { "source": "/api/bomb", "destination": "/main.py" },
-    { "source": "/(.*)", "destination": "/main.py" }
+    { "source": "/api/bomb", "destination": "/api/bomb" },
+    { "source": "/(.*)", "destination": "/" }
   ]
 }
