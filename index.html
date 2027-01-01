@@ -6,54 +6,60 @@
 <title>Volga Bomber</title>
 <style>
   :root {
-    --bg: #050807; --card: #0a100e; --card2: #0e1613; --line: #182822;
+    --bg: #040705; --card: #0a100e; --card2: #0e1613; --line: #182822;
     --txt: #e9f7f1; --dim: #6e8b80; --mint: #7ef7c8; --green: #10b981; --red: #e53935;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body {
     font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Roboto, sans-serif;
     background: var(--bg); color: var(--txt); min-height: 100vh;
-    display: flex; align-items: center; justify-content: center; padding: 18px 16px;
+    display: flex; flex-direction: column; align-items: center; justify-content: space-between;
+    padding: 16px; position: relative; overflow-x: hidden;
     background-image:
-      radial-gradient(600px 320px at 50% 12%, rgba(126,247,200,.10), transparent 70%),
-      radial-gradient(500px 300px at 50% 100%, rgba(229,57,53,.08), transparent 70%);
+      radial-gradient(650px 400px at 50% 10%, rgba(126,247,200,.12), transparent 70%),
+      radial-gradient(600px 400px at 50% 100%, rgba(229,57,53,.10), transparent 70%);
+  }
+  /* subtle grid bg */
+  body::before {
+    content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 0;
+    background-image: linear-gradient(rgba(126,247,200,.03) 1px, transparent 1px),
+                      linear-gradient(90deg, rgba(126,247,200,.03) 1px, transparent 1px);
+    background-size: 32px 32px;
   }
   body.bombing {
     background-image:
-      radial-gradient(700px 400px at 50% 20%, rgba(229,57,53,.22), transparent 70%),
-      radial-gradient(600px 500px at 50% 100%, rgba(229,57,53,.28), transparent 70%);
+      radial-gradient(750px 450px at 50% 20%, rgba(229,57,53,.30), transparent 70%),
+      radial-gradient(650px 550px at 50% 100%, rgba(229,57,53,.35), transparent 70%);
   }
   body.bombing .card {
-    border-color: rgba(229,57,53,.55);
-    box-shadow: 0 0 0 1px rgba(229,57,53,.3) inset, 0 20px 60px rgba(229,57,53,.22);
+    border-color: rgba(229,57,53,.65);
+    box-shadow: 0 0 0 1px rgba(229,57,53,.35) inset, 0 20px 60px rgba(229,57,53,.25);
   }
   body.bombing .hero h1 {
     color: #ff5c5c;
-    text-shadow: 0 0 24px rgba(229,57,53,.6), 0 0 60px rgba(229,57,53,.35);
+    text-shadow: 0 0 28px rgba(229,57,53,.8), 0 0 70px rgba(229,57,53,.45);
   }
   body.bombing .hero p { color: #ff7a7a; }
 
+  /* Skull overlay */
   .boom-overlay {
-    position: fixed; inset: 0; pointer-events: none; z-index: 5;
+    position: fixed; inset: 0; pointer-events: none; z-index: 2;
     opacity: 0; transition: opacity .3s;
     display: flex; align-items: center; justify-content: center;
   }
   body.bombing .boom-overlay { opacity: 1; }
   .boom-overlay .skull {
-    font-size: 32vmin;
-    opacity: .22;
-    will-change: transform;
+    font-size: 34vmin; opacity: .22; will-change: transform;
     animation: skullPulse 1.4s ease-in-out infinite;
   }
   @keyframes skullPulse {
     0%,100% { transform: scale(1); opacity: .16; }
-    50% { transform: scale(1.1); opacity: .28; }
+    50% { transform: scale(1.1); opacity: .30; }
   }
   .boom-overlay .ring {
     position: absolute; border-radius: 50%;
     border: 2px solid rgba(229,57,53,.45);
-    animation: ringExpand 2.2s linear infinite;
-    will-change: transform, opacity;
+    animation: ringExpand 2.2s linear infinite; will-change: transform, opacity;
   }
   .boom-overlay .ring:nth-child(1) { width: 26vmin; height: 26vmin; animation-delay: 0s; }
   .boom-overlay .ring:nth-child(2) { width: 46vmin; height: 46vmin; animation-delay: .7s; }
@@ -62,50 +68,99 @@
     0% { transform: scale(.55); opacity: .7; }
     100% { transform: scale(1.5); opacity: 0; }
   }
-  body.bombing .elapsed .v { color: #ff5c5c; }
 
-  .app { width: 100%; max-width: 440px; position: relative; z-index: 10; }
-  .hero { text-align: center; margin-bottom: 12px; }
+  .wrap {
+    width: 100%; max-width: 440px; position: relative; z-index: 10;
+    display: flex; flex-direction: column; gap: 14px; margin: auto 0;
+  }
+
+  /* Top HUD bar */
+  .hud {
+    display: flex; align-items: center; justify-content: space-between;
+    background: rgba(10,16,14,.85); border: 1px solid var(--line);
+    border-radius: 12px; padding: 8px 14px; font-size: 11px;
+    letter-spacing: 1px; text-transform: uppercase; color: var(--dim);
+  }
+  .hud-left { display: flex; align-items: center; gap: 8px; font-weight: 700; color: var(--mint); }
+  .hud-dot {
+    width: 7px; height: 7px; border-radius: 50%; background: var(--mint);
+    box-shadow: 0 0 10px var(--mint);
+  }
+  body.bombing .hud-dot { background: #ff5c5c; box-shadow: 0 0 12px #ff5c5c; }
+  .hud-right { display: flex; gap: 10px; font-weight: 600; }
+  .hud-right span b { color: var(--txt); }
+
+  /* Hero */
+  .hero { text-align: center; margin: 4px 0 2px; }
   .hero h1 {
-    font-size: 42px; font-weight: 900; letter-spacing: 4px; color: var(--mint);
+    font-size: 44px; font-weight: 900; letter-spacing: 5px; color: var(--mint);
     text-shadow: 0 0 28px rgba(126,247,200,.55), 0 0 60px rgba(126,247,200,.25);
     line-height: 1;
   }
-  .hero p { margin-top: 4px; font-size: 11px; font-weight: 700; letter-spacing: 5px; color: #2fd694; text-transform: uppercase; }
+  .hero p { margin-top: 5px; font-size: 11px; font-weight: 700; letter-spacing: 5px; color: #2fd694; text-transform: uppercase; }
+  .hero-tag {
+    display: inline-flex; align-items: center; gap: 6px; margin-top: 8px;
+    padding: 4px 12px; border-radius: 100px; font-size: 10px; font-weight: 700;
+    letter-spacing: 1.5px; text-transform: uppercase;
+    background: rgba(229,57,53,.10); border: 1px solid rgba(229,57,53,.35); color: #ff7a7a;
+  }
+
+  /* Main Card */
   .card {
     background: linear-gradient(180deg, #0b120f 0%, #070c0a 100%);
     border: 1px solid var(--line); border-radius: 22px; padding: 18px;
-    box-shadow: 0 20px 60px rgba(0,0,0,.7), 0 0 0 1px rgba(126,247,200,.03) inset;
+    box-shadow: 0 20px 60px rgba(0,0,0,.75), 0 0 0 1px rgba(126,247,200,.04) inset;
     transition: .3s;
   }
   .card-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
   .card-head .title { display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 700; }
   .card-head .title .ico { color: var(--mint); }
   .badge {
-    font-size: 11px; font-weight: 700; color: var(--mint);
+    font-size: 11px; font-weight: 800; color: var(--mint);
     background: rgba(16,185,129,.12); border: 1px solid rgba(16,185,129,.35);
-    padding: 5px 12px; border-radius: 100px;
+    padding: 4px 12px; border-radius: 100px; letter-spacing: .5px;
   }
   .input-box {
     display: flex; align-items: center; background: var(--card2);
     border: 1px solid var(--line); border-radius: 14px; overflow: hidden;
-    transition: .2s; margin-bottom: 12px;
+    transition: .2s; margin-bottom: 10px;
   }
   .input-box:focus-within { border-color: var(--mint); box-shadow: 0 0 0 3px rgba(126,247,200,.10); }
-  .input-box .prefix { padding: 0 14px; height: 52px; display: flex; align-items: center; font-size: 15px; font-weight: 700; color: var(--dim); border-right: 1px solid var(--line); }
-  .input-box input { flex: 1; height: 52px; background: transparent; border: none; outline: none; padding: 0 14px; font-size: 17px; color: var(--txt); font-family: inherit; letter-spacing: 1.5px; }
+  .input-box .prefix {
+    padding: 0 14px; height: 54px; display: flex; align-items: center;
+    font-size: 15px; font-weight: 800; color: var(--dim);
+    border-right: 1px solid var(--line); background: rgba(0,0,0,.15);
+  }
+  .input-box input {
+    flex: 1; height: 54px; background: transparent; border: none; outline: none;
+    padding: 0 14px; font-size: 17px; color: var(--txt); font-family: inherit; letter-spacing: 2px;
+  }
   .input-box input::placeholder { color: #354a42; }
   .big-btn {
     width: 100%; height: 56px; border: none; border-radius: 16px;
     background: linear-gradient(180deg, #ef4444 0%, #dc2626 100%);
-    color: #fff; font-size: 16px; font-weight: 800; letter-spacing: .6px;
+    color: #fff; font-size: 16px; font-weight: 900; letter-spacing: .8px;
     cursor: pointer; font-family: inherit;
     box-shadow: 0 8px 28px rgba(229,57,53,.45); transition: .18s;
+    text-transform: uppercase;
   }
-  .big-btn:hover { transform: translateY(-1px); }
+  .big-btn:hover { transform: translateY(-1px); box-shadow: 0 12px 34px rgba(229,57,53,.6); }
   .big-btn:active { transform: translateY(0); }
   .big-btn.stop { background: linear-gradient(180deg, #10b981 0%, #059669 100%); box-shadow: 0 8px 28px rgba(16,185,129,.45); }
   .big-btn:disabled { opacity: .55; cursor: not-allowed; }
+
+  /* Channels row inside card */
+  .channels-strip {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px;
+  }
+  .ch-pill {
+    display: flex; align-items: center; justify-content: center; gap: 5px;
+    padding: 8px 6px; border-radius: 10px; background: var(--card2);
+    border: 1px solid var(--line); font-size: 11px; font-weight: 700;
+    color: var(--dim); letter-spacing: .5px;
+  }
+  .ch-pill span { color: var(--mint); font-size: 13px; }
+
   .elapsed {
     margin-top: 12px; padding: 12px 14px; border-radius: 14px;
     background: var(--card2); border: 1px solid var(--line);
@@ -113,9 +168,24 @@
   }
   .elapsed .l { font-size: 12px; color: var(--dim); letter-spacing: 1px; text-transform: uppercase; font-weight: 600; }
   .elapsed .v { font-size: 22px; font-weight: 800; color: var(--mint); font-variant-numeric: tabular-nums; }
-  .footer { text-align: center; margin-top: 16px; font-size: 13px; color: #b9d6cb; font-weight: 600; }
+  body.bombing .elapsed .v { color: #ff5c5c; }
+
+  /* Bottom telemetry / footer */
+  .telemetry {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+  }
+  .tele-box {
+    background: rgba(10,16,14,.8); border: 1px solid var(--line);
+    border-radius: 12px; padding: 8px 10px; text-align: center;
+  }
+  .tele-box .val { font-size: 14px; font-weight: 800; color: var(--txt); }
+  .tele-box .key { font-size: 9px; color: var(--dim); letter-spacing: 1px; text-transform: uppercase; margin-top: 2px; }
+  body.bombing .tele-box .val { color: #ff6b6b; }
+
+  .footer { text-align: center; font-size: 13px; color: #b9d6cb; font-weight: 600; margin-top: 2px; }
   .footer b { color: #2fd694; }
 
+  /* Modal */
   .modal {
     position: fixed; inset: 0; z-index: 99; background: rgba(2,4,3,.9);
     backdrop-filter: blur(12px); display: flex; align-items: center; justify-content: center;
@@ -132,10 +202,8 @@
   .modal-card .sub {
     font-size: 14px; font-weight: 700; color: var(--txt);
     text-align: center; margin-bottom: 18px; line-height: 1.6;
-    background: rgba(229,57,53,.12);
-    border: 1px solid rgba(229,57,53,.35);
-    border-radius: 12px;
-    padding: 14px 12px;
+    background: rgba(229,57,53,.12); border: 1px solid rgba(229,57,53,.35);
+    border-radius: 12px; padding: 14px 12px;
   }
   .modal-card .sub b { color: var(--mint); font-size: 15px; }
   .join-list { display: flex; flex-direction: column; gap: 10px; margin-bottom: 16px; }
@@ -169,26 +237,61 @@
   <div class="skull">💀</div>
 </div>
 
-<div class="app">
+<div class="wrap">
+  <!-- Top tactical HUD -->
+  <div class="hud">
+    <div class="hud-left"><div class="hud-dot"></div> SYSTEM ARMED</div>
+    <div class="hud-right"><span>ENGINE: <b>V2.0</b></span><span>CH: <b>3</b></span></div>
+  </div>
+
   <div class="hero">
     <h1>VOLGA</h1>
     <p>VOLGA STOCKS</p>
+    <div class="hero-tag">💀 HIGH IMPACT ENGINE</div>
   </div>
+
   <div class="card">
     <div class="card-head">
       <div class="title"><span class="ico">⌁</span> Volga Bomber</div>
       <div class="badge" id="statusBadge">READY</div>
     </div>
+
     <div class="input-box">
       <div class="prefix">+91</div>
       <input id="phone" type="tel" maxlength="10" inputmode="numeric" placeholder="9876543210">
     </div>
+
     <button class="big-btn" id="bombBtn">Maa Chodna start kro</button>
+
+    <!-- Channels indicator -->
+    <div class="channels-strip">
+      <div class="ch-pill"><span>💬</span> SMS</div>
+      <div class="ch-pill"><span>🟢</span> WHATSAPP</div>
+      <div class="ch-pill"><span>📞</span> CALL</div>
+    </div>
+
     <div class="elapsed">
       <div class="l">Elapsed</div>
       <div class="v" id="sTime">0.00s</div>
     </div>
   </div>
+
+  <!-- Bottom telemetry -->
+  <div class="telemetry">
+    <div class="tele-box">
+      <div class="val" id="tNodes">42</div>
+      <div class="key">Nodes</div>
+    </div>
+    <div class="tele-box">
+      <div class="val" id="tMode">LOOP</div>
+      <div class="key">Mode</div>
+    </div>
+    <div class="tele-box">
+      <div class="val">SSL</div>
+      <div class="key">Tunnel</div>
+    </div>
+  </div>
+
   <div class="footer">Dev: <b>@VolgaStocks</b></div>
 </div>
 
@@ -297,9 +400,10 @@ $('bombBtn').onclick = async () => {
   cancelFlag = false;
   startTime = Date.now();
   timer = setInterval(tickTimer, 50);
-  $('bombBtn').textContent = 'Stop Bombing';
+  $('bombBtn').textContent = 'STOP BOMBING';
   $('bombBtn').classList.add('stop');
   setBadge('LIVE', true);
+  $('tMode').textContent = 'ACTIVE';
   document.body.classList.add('bombing');
 
   await bombLoop(phone);
@@ -310,6 +414,7 @@ $('bombBtn').onclick = async () => {
   $('bombBtn').textContent = 'Maa Chodna start kro';
   $('bombBtn').classList.remove('stop');
   setBadge('READY', false);
+  $('tMode').textContent = 'LOOP';
   document.body.classList.remove('bombing');
 };
 
